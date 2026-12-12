@@ -10,6 +10,8 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{listings}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \usepackage{caption}
@@ -22,8 +24,6 @@
 \newcommand{\Bin}{\mathrm{Bin}}
 \newcommand{\Prob}{\mathbb{P}}
 \newcommand{\E}{\mathbb{E}}
-% Note à retirer une fois l'audit confirmé sur le fichier réel
-\newcommand{\aconfirmer}[1]{\textcolor{red}{[#1]}}
 
 % Valeurs numériques et tableaux générés par la partie E de main.ipynb
 \input{resultats.tex}
@@ -70,11 +70,14 @@ Une valeur négative de $\Delta$ signifie que gate\_40 retient moins de joueurs.
 
 \subsection{Audit}
 Avant toute modélisation, on vérifie que le fichier permet de répondre à la question (partie A du notebook).
-Les contrôles portent sur \texttt{userid}, \texttt{version} et \texttt{retention\_7} :
-dimensions et types, valeurs manquantes, unicité des identifiants, absence de joueur présent dans les deux versions,
-modalités conformes (deux valeurs pour \texttt{version}, variable binaire pour \texttt{retention\_7}) et équilibre des effectifs.
-Le code gère les défauts courants d'un fichier brut : doublons exacts supprimés et comptés, casse et espaces de \texttt{version} normalisés, conversion booléenne de \texttt{retention\_7}.
-\aconfirmer{à confirmer après exécution du notebook sur le fichier réel : les valeurs ci-dessous sont celles du tableau de référence}
+L'audit est automatisé et se déroule en quatre étapes, chacune consignée dans une synthèse :
+\begin{enumerate}
+\item Structure : on lit les dimensions, les types et les valeurs manquantes des trois variables utiles (\texttt{userid}, \texttt{version}, \texttt{retention\_7}). Un manquant dans \texttt{retention\_7} n'est jamais traité comme un échec : il faudrait décider explicitement quoi en faire.
+\item Identifiants : on compte les identifiants répétés, les lignes entièrement dupliquées et les joueurs présents dans les deux versions. Une ligne comptée deux fois gonflerait l'effectif et ferait sous-estimer l'incertitude ; un joueur présent dans les deux groupes invaliderait l'hypothèse de groupes indépendants. Seuls les doublons exacts sont supprimés, et leur nombre est affiché.
+\item Modalités : on normalise la casse et les espaces de \texttt{version}, on convertit \texttt{retention\_7} en booléen, puis on exige exactement deux versions (\texttt{gate\_30}, \texttt{gate\_40}) et une variable strictement binaire. Le notebook s'arrête si ce n'est pas le cas.
+\item Effectifs : on recalcule pour chaque version l'effectif, le nombre de retenus et le taux observé, on les compare au tableau de référence (1121/215, 1135/201 et 2256/416), et l'on teste l'équilibre des groupes par un $\chi^2$. Un écart avec la référence est signalé sans bloquer l'analyse, car il faut alors l'expliquer et relire les commentaires.
+\end{enumerate}
+Le tableau~\ref{tab:audit} donne le résultat de cette dernière étape.
 
 \begin{table}[h]
 \centering
