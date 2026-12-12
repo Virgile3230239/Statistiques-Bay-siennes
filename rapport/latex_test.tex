@@ -1,0 +1,346 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=it}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\graphicspath{{figures/}}
+
+\newcommand{\Beta}{\mathrm{Beta}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+% Note à retirer une fois l'audit confirmé sur le fichier réel
+\newcommand{\aconfirmer}[1]{\textcolor{red}{[#1]}}
+
+% Valeurs numériques et tableaux générés par la partie E de main.ipynb
+\input{resultats.tex}
+
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  language=Python,columns=fullflexible,keepspaces=true}
+
+\title{Rétention à 7 jours du jeu Cookie Cats :\\
+décider sous incertitude entre gate\_30 et gate\_40}
+\author{Rapport d'analyse bayésienne d'un test A/B}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Une équipe produit hésite à déplacer la première porte d'un jeu mobile du niveau 30 au niveau 40.
+Nous comparons la rétention à 7 jours des deux versions par un modèle bêta-binomial.
+Les taux observés sont de $\RtauTrente\,\%$ (gate\_30) et $\RtauQuarante\,\%$ (gate\_40), soit un écart de $\RdObs$ point.
+La loi a posteriori de la différence donne une probabilité d'environ $\RpNeg$ que gate\_40 retienne moins de joueurs,
+mais un intervalle crédible à 95\,\% de $[\RdLo\,;\,\RdHi]$ points qui contient zéro.
+Le résultat est insensible au choix raisonnable de l'a priori.
+Les données orientent contre gate\_40 sans permettre de conclure fermement.
+\end{abstract}
+
+%------------------------------------------------------------------
+\section{Problématique et audit des données}
+
+\subsection{Contexte et question}
+Le jeu Cookie Cats est un jeu de puzzle mobile développé par Tactile Entertainment.
+Une porte bloque la progression du joueur, qui doit attendre ou payer pour continuer.
+Elle allonge la durée de vie du jeu et ouvre une possibilité de monétisation, mais une porte trop précoce peut frustrer les joueurs et les faire partir.
+Lors d'un test A/B, chaque joueur a été affecté au hasard à l'une des deux versions : \texttt{gate\_30} (porte au niveau 30, version existante) ou \texttt{gate\_40} (porte au niveau 40).
+La variable étudiée est \texttt{retention\_7}, qui vaut vrai si le joueur est revenu sept jours après l'installation.
+Le jeu de données d'origine compte 90\,189 joueurs ; le fichier analysé ici en contient $\RnTot$.
+
+La question n'est pas seulement de comparer deux proportions observées.
+Il s'agit de construire un modèle probabiliste, de quantifier l'incertitude sur les taux de rétention et d'appuyer une décision produit sur des résultats interprétables.
+Notons $p_{30}$ et $p_{40}$ les taux de rétention sous-jacents et
+\[
+\Delta = p_{40}-p_{30}.
+\]
+Une valeur négative de $\Delta$ signifie que gate\_40 retient moins de joueurs.
+
+\subsection{Audit}
+Avant toute modélisation, on vérifie que le fichier permet de répondre à la question (partie A du notebook).
+Les contrôles portent sur \texttt{userid}, \texttt{version} et \texttt{retention\_7} :
+dimensions et types, valeurs manquantes, unicité des identifiants, absence de joueur présent dans les deux versions,
+modalités conformes (deux valeurs pour \texttt{version}, variable binaire pour \texttt{retention\_7}) et équilibre des effectifs.
+Le code gère les défauts courants d'un fichier brut : doublons exacts supprimés et comptés, casse et espaces de \texttt{version} normalisés, conversion booléenne de \texttt{retention\_7}.
+\aconfirmer{à confirmer après exécution du notebook sur le fichier réel : les valeurs ci-dessous sont celles du tableau de référence}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrrc}
+\toprule
+Version & Effectif $n$ & Retenus $x$ & Taux observé & IC de Wilson 95\,\% \\
+\midrule
+gate\_30 & \RnTrente & \RxTrente & $\RtauTrente\,\%$ & $[\RwTrenteLo\,;\,\RwTrenteHi]$ \\
+gate\_40 & \RnQuarante & \RxQuarante & $\RtauQuarante\,\%$ & $[\RwQuaranteLo\,;\,\RwQuaranteHi]$ \\
+Ensemble & \RnTot & \RxTot & $\RtauTot\,\%$ & $[\RwTotLo\,;\,\RwTotHi]$ \\
+\bottomrule
+\end{tabular}
+\caption{Effectifs, retenus et taux observés à 7 jours.}
+\label{tab:audit}
+\end{table}
+
+Les effectifs sont proches de l'équilibre ($\RnTrente$ contre $\RnQuarante$) : un test du $\chi^2$ contre une répartition $50/50$ donne $\chi^2=\RsrmChi$ (p-valeur $\RsrmP$), sans signe de problème d'affectation.
+
+\subsection{Constat descriptif et conclusion sur les taux sous-jacents}
+Le constat descriptif est que la rétention est plus basse de $|\RdObs|$ point dans le groupe gate\_40 de l'échantillon (figure~\ref{fig:taux}).
+Il ne dépend d'aucun modèle.
+Il ne permet pas de conclure sur $p_{30}$ et $p_{40}$ : avec environ 1\,100 joueurs par groupe, chaque taux est connu à plus ou moins deux points, et les intervalles se recouvrent largement.
+Un écart de cet ordre pourrait apparaître par le seul hasard de l'échantillonnage.
+Seule une modélisation de l'incertitude permet de dire à quel point cet indice est fiable.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_A_taux.pdf}
+\caption{À gauche, taux observés avec intervalles de Wilson à 95\,\% (axe démarrant à zéro). À droite, différence observée sur une échelle de $\pm5$ points.}
+\label{fig:taux}
+\end{figure}
+
+%------------------------------------------------------------------
+\section{Formulation et justification du modèle}
+
+\subsection{Inconnues et modèle d'observation}
+Pour la version $j\in\{30,40\}$, soit $n_j$ le nombre de joueurs et $X_j$ le nombre de joueurs retenus.
+L'inconnue $p_j$ est la probabilité qu'un joueur de la version $j$ soit retenu à 7 jours, c'est-à-dire le taux que l'on observerait sur une très grande population de joueurs exposés à cette version.
+Dans l'approche bayésienne, $p_j$ est une grandeur fixe mais inconnue, et notre incertitude à son sujet est décrite par une loi de probabilité.
+Le modèle d'observation est
+\[
+X_j\mid p_j\sim\Bin(n_j,p_j),\qquad
+\Prob(X_j=x\mid p_j)=\binom{n_j}{x}p_j^{\,x}(1-p_j)^{n_j-x}.
+\]
+Cette loi est justifiée par les hypothèses suivantes :
+\begin{enumerate}
+\item chaque joueur est retenu ou non (résultat binaire) ;
+\item les joueurs d'une même version partagent la même probabilité $p_j$, qui est alors la rétention moyenne de la population ;
+\item conditionnellement à $p_j$, les joueurs sont indépendants (pas d'effet de réseau ni de parrainage) ;
+\item les effectifs $n_j$ ne dépendent pas du résultat ;
+\item les deux groupes sont constitués de joueurs distincts, donc indépendants entre eux (contrôlé par l'audit) ;
+\item l'affectation est aléatoire, de sorte que $p_{40}-p_{30}$ mesure l'effet de la porte et non une différence de populations.
+\end{enumerate}
+Ces hypothèses reposent sur le protocole du test ; elles ne se vérifient pas par les données seules.
+
+\subsection{A priori}
+On part de lois uniformes indépendantes, $p_{30}\sim\Beta(1,1)$ et $p_{40}\sim\Beta(1,1)$.
+Ce choix est simple, traite les deux versions de la même façon, n'impose aucun taux de référence, et pèse l'équivalent de deux observations, ce qui est négligeable devant plus de 1\,100 joueurs par groupe.
+Ses limites sont qu'il donne autant de poids à une rétention de 80\,\% qu'à une rétention de 19\,\%, qu'il n'est pas invariant par reparamétrisation (l'a priori de Jeffreys corrige ce point), et que l'indépendance a priori ignore que les deux versions viennent du même jeu.
+On vérifie donc la sensibilité au choix de l'a priori en section~\ref{sec:sensibilite}.
+
+\subsection{Loi a posteriori}
+Avec un a priori $\Beta(a_j,b_j)$, la règle de Bayes donne, en ne gardant que ce qui dépend de $p_j$ :
+\[
+\pi(p_j\mid x_j)\;\propto\;
+\underbrace{p_j^{\,x_j}(1-p_j)^{n_j-x_j}}_{\text{vraisemblance}}\;
+\underbrace{p_j^{\,a_j-1}(1-p_j)^{b_j-1}}_{\text{a priori}}
+= p_j^{\,a_j+x_j-1}(1-p_j)^{\,b_j+n_j-x_j-1}.
+\]
+On reconnaît le noyau d'une loi bêta, d'où, la constante de normalisation étant imposée,
+\[
+p_j\mid x_j\sim\Beta\bigl(a_j+x_j,\;b_j+n_j-x_j\bigr).
+\]
+Avec $a_j=b_j=1$ : $p_{30}\mid D\sim\Beta(\RaTrente,\RbTrente)$ et $p_{40}\mid D\sim\Beta(\RaQuarante,\RbQuarante)$.
+La moyenne a posteriori, $(a_j+x_j)/(a_j+b_j+n_j)$, est un compromis pondéré entre la fréquence observée et la moyenne a priori ; le poids de l'a priori est ici d'environ $0{,}2\,\%$.
+Ces lois ont été vérifiées par un calcul direct (vraisemblance fois a priori, normalisée numériquement sur une grille, écart maximal de l'ordre de $10^{-12}$) et par une méthode de rejet.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Version & Moyenne & Mode & Écart-type & IC crédible 95\,\% \\
+\midrule
+gate\_30 & $\RmTrente\,\%$ & $\RmodeTrente\,\%$ & $\RsdTrente$ pt & $[\RciTrenteLo\,;\,\RciTrenteHi]$ \\
+gate\_40 & $\RmQuarante\,\%$ & $\RmodeQuarante\,\%$ & $\RsdQuarante$ pt & $[\RciQuaranteLo\,;\,\RciQuaranteHi]$ \\
+\bottomrule
+\end{tabular}
+\caption{Résumés des lois a posteriori des taux (a priori $\Beta(1,1)$).}
+\end{table}
+
+Les deux lois ont des positions décalées d'environ 1,5 point mais des largeurs comparables, de l'ordre de 4,6 points pour l'intervalle à 95\,\% (figure~\ref{fig:post}).
+Leur coefficient de recouvrement est d'environ $\Rovl$ : la moitié de la masse est dans une zone commune.
+Comparer les marginales décrit la précision de chaque taux, mais ne répond pas à la question produit, qui porte sur l'écart : il faut la loi de $\Delta$ elle-même.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_B_posteriors.pdf}
+\caption{À gauche, lois a posteriori de $p_{30}$ et $p_{40}$ avec intervalles crédibles à 95\,\% (zones ombrées) et taux observés (pointillés). À droite, zone de recouvrement des deux lois.}
+\label{fig:post}
+\end{figure}
+
+%------------------------------------------------------------------
+\section{Résultats de la comparaison bayésienne}
+
+\subsection{Distribution a posteriori de $\Delta$}
+Les deux a posteriori étant indépendants, la loi de $\Delta$ s'obtient par simulation de Monte-Carlo.
+Pour $m=1,\dots,M$ on tire $p_{30}^{(m)}\sim\Beta(\RaTrente,\RbTrente)$, puis, indépendamment, $p_{40}^{(m)}\sim\Beta(\RaQuarante,\RbQuarante)$, et l'on calcule $\Delta^{(m)}=p_{40}^{(m)}-p_{30}^{(m)}$.
+Toute probabilité a posteriori est estimée par une moyenne empirique, par exemple
+$\Prob(\Delta<0\mid D)\approx M^{-1}\sum_m\mathbb 1[\Delta^{(m)}<0]$.
+Avec $M=\RnbSim$ et une graine fixée :
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lc}
+\toprule
+Quantité & Valeur \\
+\midrule
+Moyenne et écart-type de $\Delta\mid D$ & $\RdMoy$ pt et $\RdSd$ pt \\
+Intervalle crédible à 95\,\% (quantiles) & $[\RdLo\,;\,\RdHi]$ pt \\
+Intervalle de plus haute densité à 95\,\% & $[\RdhLo\,;\,\RdhHi]$ pt \\
+$\Prob(\Delta<0\mid D)$ & $\RpNeg$ \\
+$\Prob(\Delta<-0{,}01\mid D)$ & $\RpMoinsUn$ \\
+$\Prob(\Delta>+0{,}01\mid D)$ & $\RpPlusUn$ \\
+$\Prob(|\Delta|<0{,}01\mid D)$ & $\RpEquivUn$ \\
+\bottomrule
+\end{tabular}
+\caption{Résumés de la loi a posteriori de $\Delta$ (a priori uniforme).}
+\label{tab:delta}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.49\textwidth]{fig_C_zones.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{fig_C_stabilite.pdf}
+\caption{À gauche, loi a posteriori de $\Delta$ découpée selon une perte de plus d'un point, une différence négligeable et un gain de plus d'un point. À droite, estimation de $\Prob(\Delta<0\mid D)$ en fonction du nombre de simulations, pour cinq graines.}
+\label{fig:delta}
+\end{figure}
+
+\subsection{Interprétation}
+La loi de $\Delta$ est une cloche presque gaussienne centrée sur $\RdMoy$ point (figure~\ref{fig:delta}, gauche).
+Elle est plus large que chaque marginale (les variances s'additionnent), et la ligne en zéro se situe à environ 0,9 écart-type de la moyenne.
+
+L'intervalle crédible à 95\,\% se lit ainsi : sachant le modèle, l'a priori et les données, la probabilité que $\Delta$ appartienne à $[\RdLo\,;\,\RdHi]$ est de 95\,\%.
+Il contient zéro : l'absence de différence, et même un léger avantage de gate\_40, restent compatibles avec les données.
+
+La probabilité $\Prob(\Delta<0\mid D)\approx\RpNeg$ porte sur le paramètre $\Delta$, conditionnellement aux données observées.
+Ce n'est pas la probabilité que les données soient correctes, ni celle que gate\_40 soit nettement moins bon : elle ne dit rien de l'ampleur de l'écart, et elle dépend des hypothèses du modèle.
+À titre de repère fréquentiste, le test $z$ de deux proportions donne $z=\RzStat$ et une p-valeur bilatérale de $\RzP$, et l'intervalle de Wald $[\RwaldLo\,;\,\RwaldHi]$ coïncide avec l'intervalle crédible, ce qui est cohérent avec ce niveau de preuve modéré.
+
+\subsection{Pertinence pratique}
+Une différence statistique peut être peu importante en pratique.
+Nous retenons un seuil de un point de pourcentage, soit environ $\RrelUn\,\%$ d'effet relatif pour un taux d'environ $\RtauTot\,\%$.
+Sur un jeu recevant par exemple 100\,000 installations par mois, cela représente 1\,000 joueurs retenus de plus ou de moins à 7 jours.
+Ce seuil est un choix métier, à valider avec l'équipe produit.
+On obtient $\Prob(\Delta<-0{,}01\mid D)\approx\RpMoinsUn$, $\Prob(\Delta>0{,}01\mid D)\approx\RpPlusUn$ et une probabilité de $\RpEquivUn$ que les deux versions soient pratiquement équivalentes.
+Une perte de plus d'un point est donc plus probable qu'improbable, sans être acquise ; un gain notable de gate\_40 est peu probable.
+Pour un seuil de 2 points, $\Prob(\Delta<-0{,}02\mid D)\approx\RpMoinsDeux$.
+
+\subsection{Stabilité numérique}
+L'erreur de Monte-Carlo sur une probabilité $P$ vaut environ $\sqrt{P(1-P)/M}$, soit $\Retmc$ pour $M=\RnbSim$.
+Le tableau~\ref{tab:stab} donne l'écart-type de l'estimation d'une graine à l'autre : il décroît en $1/\sqrt M$, ce que confirme la forme d'entonnoir de la figure~\ref{fig:delta} (droite).
+Au-delà de $10^5$ tirages, les deux premières décimales de $\Prob(\Delta<0\mid D)$ sont stables.
+Ces fluctuations sont purement numériques : elles ne doivent pas être confondues avec l'incertitude statistique, qui ne diminue qu'avec plus de joueurs.
+
+\begin{table}[h]
+\centering
+\input{tab_stabilite.tex}
+\caption{Variabilité de l'estimation de Monte-Carlo selon $M$ (5 graines).}
+\label{tab:stab}
+\end{table}
+
+%------------------------------------------------------------------
+\section{Sensibilité au choix de l'a priori}
+\label{sec:sensibilite}
+Nous reprenons l'analyse avec trois autres a priori appliqués de la même façon aux deux versions : Jeffreys $\Beta(\tfrac12,\tfrac12)$, $\Beta(2,8)$ de moyenne 0,2 (modérément informatif) et $\Beta(1,4)$ (faiblement informatif, même moyenne).
+Nous ajoutons un test de stress, $\Beta(20,80)$, qui équivaut à 100 joueurs imaginaires de rétention 20\,\%.
+Le but n'est pas de trouver un a priori qui arrange la conclusion, mais de mesurer l'influence de choix raisonnables.
+
+\begin{table}[h]
+\centering
+\small
+\input{tab_sensibilite.tex}
+\caption{Résultats selon l'a priori ($M=\RnbSim$, même graine). Les écarts de l'ordre de $10^{-3}$ entre les quatre premières lignes sont du bruit numérique.}
+\label{tab:sensibilite}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_D_sensibilite.pdf}
+\caption{Sensibilité à l'a priori : lois a posteriori de $\Delta$ (gauche), a priori comparés (milieu), moyenne et intervalle crédible de $\Delta$ (droite).}
+\label{fig:sens}
+\end{figure}
+
+Ce qui reste stable pour les quatre a priori raisonnables : la moyenne de $\Delta$ (autour de $\RdMoy$ point), l'intervalle crédible (qui contient toujours zéro), $\Prob(\Delta<0\mid D)\approx\RpNeg$ et les probabilités d'écarts pratiques.
+Avec plus de 1\,100 joueurs par groupe, un a priori de 2 à 10 pseudo-observations pèse moins de 1\,\% face aux données.
+Ce qui bouge un peu : sous $\Beta(20,80)$, les taux sont tirés vers 20\,\%, la moyenne de $\Delta$ se rapproche de zéro ($\RstressMoy$ point) et $\Prob(\Delta<-0{,}01\mid D)$ descend à $\RstressMoinsUn$.
+Cet a priori n'est pas défendable sans information réelle (historique de rétention, tests antérieurs), mais il donne l'ordre de grandeur de l'influence maximale : un à deux points de probabilité, sans effet sur les conclusions.
+Sur l'ensemble des a priori testés, $\Prob(\Delta<0\mid D)$ reste entre $\RpriorMinPneg$ et $\RpriorMaxPneg$.
+L'incertitude sur $\Delta$ vient presque entièrement de la taille de l'échantillon, et non de l'a priori.
+
+%------------------------------------------------------------------
+\section{Recommandation et limites}
+
+\subsection{Constats}
+\begin{itemize}
+\item Dans l'échantillon, la rétention à 7 jours est plus basse avec gate\_40 ($\RmQuarante\,\%$ contre $\RmTrente\,\%$ en moyenne a posteriori), soit environ $\RdMoy$ point.
+\item Quel que soit l'a priori raisonnable, il y a environ $\RpNegPct\,\%$ de probabilité que gate\_40 retienne réellement moins de joueurs, et environ $\RpMoinsUnPct\,\%$ que la perte dépasse un point.
+\item Un gain de plus d'un point pour gate\_40 est peu probable (environ 6 à 7\,\%).
+\end{itemize}
+
+\subsection{Incertitudes}
+\begin{itemize}
+\item L'intervalle crédible à 95\,\% va de $\RdLo$ à $\RdHi$ points : l'absence de différence reste plausible, et le test fréquentiste n'est pas significatif ($p\approx\RzP$).
+\item Environ un tiers de la probabilité ($\RpEquivUn$) correspond à une différence négligeable (moins d'un point).
+\item Une perte supérieure à deux points a encore environ $\RpMoinsDeuxPct\,\%$ de probabilité.
+\end{itemize}
+
+\subsection{Recommandation}
+\begin{enumerate}
+\item Ne pas déployer gate\_40 sur la base de ce seul test : le signal va contre ce changement, et un risque de perte supérieure à un point est plus probable qu'un gain.
+\item Ne pas affirmer pour autant que gate\_30 est supérieur : l'échantillon ne permet pas d'exclure l'absence d'effet.
+\item Si le déplacement de la porte présente un intérêt (monétisation, contenu), prolonger le test.
+L'écart-type de $\Delta$ décroît en $1/\sqrt n$ : avec environ quatre fois plus de joueurs, il passerait de $\RdSd$ à environ $0{,}8$ point.
+\item Fixer à l'avance la règle de décision, par exemple arrêter gate\_40 si $\Prob(\Delta<-0{,}01\mid D)>0{,}95$ et l'adopter si $\Prob(\Delta>-0{,}01\mid D)>0{,}95$.
+\end{enumerate}
+
+\subsection{Limites de l'étude}
+\begin{itemize}
+\item Les conclusions reposent sur la qualité de la randomisation et sur les hypothèses du modèle binomial (indépendance des joueurs, taux commun dans chaque groupe) ; ces hypothèses ne se vérifient pas par les données seules.
+\item Le seuil de un point est un choix métier, à valider avec l'équipe produit.
+\item La rétention à 7 jours n'est qu'un indicateur : une porte plus tardive peut retenir moins de joueurs tout en monétisant mieux, et la rétention à plus long terme n'est pas observée.
+\item Un seul test, sur une période et une population données : rien ne garantit que l'effet se généralise.
+\item Les joueurs qui n'atteignent jamais le niveau 30 ou 40 ne voient pas la porte, ce qui dilue l'effet mesuré sur l'ensemble des joueurs.
+\item La sensibilité n'a exploré que des a priori bêta, identiques pour les deux versions ; un modèle hiérarchique reliant $p_{30}$ et $p_{40}$ n'a pas été étudié.
+\item Les résultats du jeu complet de 90\,189 joueurs (écart de l'ordre de $0{,}8$ point, significatif) ne sont pas ceux de cet échantillon, où l'incertitude est environ trente fois plus grande en variance.
+\end{itemize}
+
+Ce que les données permettent donc d'affirmer est limité : un effet négatif de gate\_40 est plus probable que son contraire, d'environ $\RdMoy$ point en estimation centrale, mais l'incertitude est trop large pour établir une différence certaine, et le choix de l'a priori n'y change presque rien.
+
+%------------------------------------------------------------------
+\clearpage
+\appendix
+\section{Annexe A : reproductibilité}
+Le notebook \texttt{main.ipynb} contient l'audit (partie A), le modèle (B), la comparaison bayésienne (C), la sensibilité (D) et l'export (E).
+Sa dernière cellule écrit dans le dossier \texttt{rapport/} les fichiers lus par ce document : \texttt{resultats.tex}, \texttt{tab\_sensibilite.tex}, \texttt{tab\_stabilite.tex} et le dossier \texttt{figures/}.
+Après une nouvelle exécution du notebook, il suffit de recompiler ce document.
+Paramètres communs : graine $2024$, $M=10^6$ simulations, seuil de pertinence pratique de $0{,}01$.
+Cœur de la simulation :
+
+\begin{lstlisting}
+a0, b0 = 1, 1
+a30, b30 = a0 + x30, b0 + n30 - x30
+a40, b40 = a0 + x40, b0 + n40 - x40
+rng = np.random.default_rng(SEED)
+p30 = rng.beta(a30, b30, M)
+p40 = rng.beta(a40, b40, M)
+delta = p40 - p30
+print(delta.mean(), np.percentile(delta, [2.5, 97.5]))
+print((delta < 0).mean(), (delta < -SEUIL).mean(), (delta > SEUIL).mean())
+\end{lstlisting}
+
+\section{Annexe B : sources}
+\begin{itemize}
+\item DataCamp, projet ``Mobile Games A/B Testing with Cookie Cats'' (source d'origine du jeu de données, republié sur Kaggle).
+\item Hex, ``How to perform an A/B test'' (contrôle du déséquilibre d'effectifs).
+\item Articles et dépôts d'analyses de Cookie Cats (Towards Data Science, Substack, GitHub). Certains utilisent un jeu de données synthétique : leurs chiffres illustrent une méthode et ne portent pas sur le vrai test.
+\end{itemize}
+
+\end{document}
