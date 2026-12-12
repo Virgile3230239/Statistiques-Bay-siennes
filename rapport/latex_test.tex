@@ -4,7 +4,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
 \usepackage{lmodern}
-\usepackage[margin=2.1cm]{geometry}
+\usepackage[margin=2.0cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -15,9 +15,9 @@
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \usepackage{caption}
-\captionsetup{font=small,labelfont=it}
+\captionsetup{font=small,labelfont=it,skip=3pt}
 \setlength{\parskip}{3pt}
-\renewcommand{\arraystretch}{1.12}
+\renewcommand{\arraystretch}{1.05}
 \graphicspath{{figures/}}
 
 \newcommand{\Beta}{\mathrm{Beta}}
@@ -97,7 +97,7 @@ Ensemble & \RnTot & \RxTot & $\RtauTot\,\%$ & $[\RwTotLo\,;\,\RwTotHi]$ \\
 Les effectifs sont proches de l'équilibre ($\RnTrente$ contre $\RnQuarante$) : un test du $\chi^2$ contre une répartition $50/50$ donne $\chi^2=\RsrmChi$ (p-valeur $\RsrmP$), sans signe de problème d'affectation.
 
 \subsection{Constat descriptif et conclusion sur les taux sous-jacents}
-Le constat descriptif est que la rétention est plus basse de $|\RdObs|$ point dans le groupe gate\_40 de l'échantillon (figure~\ref{fig:taux}).
+Le constat descriptif est que la rétention est plus basse de $\RdObsAbs$ point dans le groupe gate\_40 de l'échantillon (figure~\ref{fig:taux}).
 Il ne dépend d'aucun modèle.
 Il ne permet pas de conclure sur $p_{30}$ et $p_{40}$ : avec environ 1\,100 joueurs par groupe, chaque taux est connu à plus ou moins deux points, et les intervalles se recouvrent largement.
 Un écart de cet ordre pourrait apparaître par le seul hasard de l'échantillonnage.
@@ -105,7 +105,7 @@ Seule une modélisation de l'incertitude permet de dire à quel point cet indice
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\textwidth]{fig_A_taux.pdf}
+\includegraphics[width=0.92\textwidth]{fig_A_taux.pdf}
 \caption{À gauche, taux observés avec intervalles de Wilson à 95\,\% (axe démarrant à zéro). À droite, différence observée sur une échelle de $\pm5$ points.}
 \label{fig:taux}
 \end{figure}
@@ -174,7 +174,7 @@ Comparer les marginales décrit la précision de chaque taux, mais ne répond pa
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\textwidth]{fig_B_posteriors.pdf}
+\includegraphics[width=0.92\textwidth]{fig_B_posteriors.pdf}
 \caption{À gauche, lois a posteriori de $p_{30}$ et $p_{40}$ avec intervalles crédibles à 95\,\% (zones ombrées) et taux observés (pointillés). À droite, zone de recouvrement des deux lois.}
 \label{fig:post}
 \end{figure}
@@ -240,7 +240,7 @@ Pour un seuil de 2 points, $\Prob(\Delta<-0{,}02\mid D)\approx\RpMoinsDeux$.
 L'erreur de Monte-Carlo sur une probabilité $P$ vaut environ $\sqrt{P(1-P)/M}$, soit $\Retmc$ pour $M=\RnbSim$.
 Le tableau~\ref{tab:stab} donne l'écart-type de l'estimation d'une graine à l'autre : il décroît en $1/\sqrt M$, ce que confirme la forme d'entonnoir de la figure~\ref{fig:delta} (droite).
 Au-delà de $10^5$ tirages, les deux premières décimales de $\Prob(\Delta<0\mid D)$ sont stables.
-Ces fluctuations sont purement numériques : elles ne doivent pas être confondues avec l'incertitude statistique, qui ne diminue qu'avec plus de joueurs.
+Ces fluctuations sont purement numériques, distinctes de l'incertitude statistique, qui ne diminue qu'avec plus de joueurs.
 
 \begin{table}[h]
 \centering
@@ -266,7 +266,7 @@ Le but n'est pas de trouver un a priori qui arrange la conclusion, mais de mesur
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\textwidth]{fig_D_sensibilite.pdf}
+\includegraphics[width=0.92\textwidth]{fig_D_sensibilite.pdf}
 \caption{Sensibilité à l'a priori : lois a posteriori de $\Delta$ (gauche), a priori comparés (milieu), moyenne et intervalle crédible de $\Delta$ (droite).}
 \label{fig:sens}
 \end{figure}
@@ -306,16 +306,36 @@ L'écart-type de $\Delta$ décroît en $1/\sqrt n$ : avec environ quatre fois pl
 
 \subsection{Limites de l'étude}
 \begin{itemize}
-\item Les conclusions reposent sur la qualité de la randomisation et sur les hypothèses du modèle binomial (indépendance des joueurs, taux commun dans chaque groupe) ; ces hypothèses ne se vérifient pas par les données seules.
+\item Les conclusions reposent sur la randomisation et sur les hypothèses du modèle binomial (indépendance, taux commun par groupe), que les données seules ne vérifient pas.
 \item Le seuil de un point est un choix métier, à valider avec l'équipe produit.
 \item La rétention à 7 jours n'est qu'un indicateur : une porte plus tardive peut retenir moins de joueurs tout en monétisant mieux, et la rétention à plus long terme n'est pas observée.
 \item Un seul test, sur une période et une population données : rien ne garantit que l'effet se généralise.
-\item Les joueurs qui n'atteignent jamais le niveau 30 ou 40 ne voient pas la porte, ce qui dilue l'effet mesuré sur l'ensemble des joueurs.
-\item La sensibilité n'a exploré que des a priori bêta, identiques pour les deux versions ; un modèle hiérarchique reliant $p_{30}$ et $p_{40}$ n'a pas été étudié.
-\item Les résultats du jeu complet de 90\,189 joueurs (écart de l'ordre de $0{,}8$ point, significatif) ne sont pas ceux de cet échantillon, où l'incertitude est environ trente fois plus grande en variance.
+\item Les joueurs qui n'atteignent pas le niveau 30 ou 40 ne voient pas la porte, ce qui dilue l'effet mesuré.
+\item Seuls des a priori bêta, identiques pour les deux versions, ont été testés (pas de modèle hiérarchique).
+\item Les résultats du jeu complet de 90\,189 joueurs (écart d'environ $0{,}8$ point, significatif) ne se transposent pas à cet échantillon, bien plus incertain.
 \end{itemize}
 
-Ce que les données permettent donc d'affirmer est limité : un effet négatif de gate\_40 est plus probable que son contraire, d'environ $\RdMoy$ point en estimation centrale, mais l'incertitude est trop large pour établir une différence certaine, et le choix de l'a priori n'y change presque rien.
+%------------------------------------------------------------------
+\section{Synthèse décisionnelle}
+
+\noindent\textit{Question posée.}
+Faut-il déplacer la première porte du jeu du niveau 30 au niveau 40 ?
+Le critère est la part des joueurs qui reviennent jouer sept jours après avoir installé le jeu.
+
+\noindent\textit{Résultat principal.}
+Dans le test, $\RtauTrente\,\%$ des joueurs reviennent avec la porte au niveau 30, contre $\RtauQuarante\,\%$ avec la porte au niveau 40, soit environ $\RdObsAbs$ point de moins.
+En tenant compte du hasard de l'échantillon, le calcul indique environ $\RpNegPct$ chances sur 100 que la porte au niveau 40 retienne réellement moins de joueurs, et environ $\RpMoinsUnPct$ sur 100 que la perte dépasse un point.
+Un gain de plus d'un point est peu probable (environ 7 sur 100).
+
+\noindent\textit{Incertitude restante.}
+Le test porte sur environ 1\,100 joueurs par version, ce qui est peu.
+L'écart réel pourrait aller d'une perte de $\RdLoAbs$ points à un gain de $\RdHi$ point : zéro, c'est-à-dire l'absence de différence, reste possible.
+Le test statistique classique ne conclut pas non plus ($p\approx\RzP$) ; le choix des hypothèses de départ ne change presque rien.
+
+\noindent\textit{Recommandation.}
+Ne pas déployer la porte au niveau 40 sur la seule base de ce test, car le signal va plutôt contre elle.
+Ne pas non plus affirmer que le niveau 30 est meilleur : les données ne permettent pas de l'établir.
+Si ce déplacement présente un intérêt (revenus, contenu), prolonger le test avec environ quatre fois plus de joueurs, soit près de 4\,500 par version, en fixant la règle de décision à l'avance et en suivant aussi les revenus.
 
 %------------------------------------------------------------------
 \clearpage
