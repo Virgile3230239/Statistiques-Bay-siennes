@@ -83,14 +83,14 @@ Le tableau~\ref{tab:audit} donne le résultat de cette dernière étape.
 \centering
 \begin{tabular}{lrrrc}
 \toprule
-Version & Effectif $n$ & Retenus $x$ & Taux observé & IC de Wilson 95\,\% \\
+Version & Effectif $n$ & Retenus $x$ & Taux observé & IC à 95\,\% (approx. normale) \\
 \midrule
 gate\_30 & \RnTrente & \RxTrente & $\RtauTrente\,\%$ & $[\RwTrenteLo\,;\,\RwTrenteHi]$ \\
 gate\_40 & \RnQuarante & \RxQuarante & $\RtauQuarante\,\%$ & $[\RwQuaranteLo\,;\,\RwQuaranteHi]$ \\
 Ensemble & \RnTot & \RxTot & $\RtauTot\,\%$ & $[\RwTotLo\,;\,\RwTotHi]$ \\
 \bottomrule
 \end{tabular}
-\caption{Effectifs, retenus et taux observés à 7 jours.}
+\caption{Effectifs, retenus et taux observés à 7 jours. Intervalles de confiance à 95\,\% par approximation normale, $\hat p\pm1{,}96\sqrt{\hat p(1-\hat p)/n}$.}
 \label{tab:audit}
 \end{table}
 
@@ -106,7 +106,7 @@ Seule une modélisation de l'incertitude permet de dire à quel point cet indice
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.92\textwidth]{fig_A_taux.pdf}
-\caption{À gauche, taux observés avec intervalles de Wilson à 95\,\% (axe démarrant à zéro). À droite, différence observée sur une échelle de $\pm5$ points.}
+\caption{À gauche, taux observés avec intervalles de confiance à 95\,\% (axe démarrant à zéro). À droite, différence observée sur une échelle de $\pm5$ points.}
 \label{fig:taux}
 \end{figure}
 

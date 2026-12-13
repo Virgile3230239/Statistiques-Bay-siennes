@@ -1,4 +1,4 @@
-This is LuaHBTeX, Version 1.22.0 (TeX Live 2025)  (format=lualatex 2026.2.22)  12 DEC 2026 22:01
+This is LuaHBTeX, Version 1.22.0 (TeX Live 2025)  (format=lualatex 2026.2.22)  13 DEC 2026 12:16
  restricted system commands enabled.
 **latex_test.tex
 (./latex_test.tex
@@ -863,7 +863,7 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 [1
 
 {/home/cytech/latex/texlive/2025/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
-<figures/fig_A_taux.pdf, id=113, 787.58115pt x 295.09749pt>
+<figures/fig_A_taux.pdf, id=117, 787.58115pt x 295.09749pt>
 File: figures/fig_A_taux.pdf Graphic file (type pdf)
 <use figures/fig_A_taux.pdf>
 Package luatex.def Info: figures/fig_A_taux.pdf  used on input line 108.
@@ -886,7 +886,7 @@ LaTeX Font Warning: Font shape `T1/lmr/m/scit' undefined
 LaTeX Font Warning: Font shape `T1/lmr/m/scit' undefined
 (Font)              using `T1/lmr/m/scsl' instead on input line 168.
 
-<figures/fig_B_posteriors.pdf, id=204, 932.12114pt x 303.88626pt>
+<figures/fig_B_posteriors.pdf, id=209, 932.12114pt x 303.88626pt>
 File: figures/fig_B_posteriors.pdf Graphic file (type pdf)
 <use figures/fig_B_posteriors.pdf>
 Package luatex.def Info: figures/fig_B_posteriors.pdf  used on input line 177.
@@ -920,12 +920,12 @@ LaTeX Font Warning: Font shape `T1/lmr/m/scit' undefined
 (Font)              using `T1/lmr/m/scsl' instead on input line 207.
 
 [3<./figures/fig_B_posteriors.pdf>]
-<figures/fig_C_zones.pdf, id=282, 462.36615pt x 268.7216pt>
+<figures/fig_C_zones.pdf, id=287, 462.36615pt x 268.7216pt>
 File: figures/fig_C_zones.pdf Graphic file (type pdf)
 <use figures/fig_C_zones.pdf>
 Package luatex.def Info: figures/fig_C_zones.pdf  used on input line 213.
 (luatex.def)             Requested size: 237.01411pt x 137.74736pt.
-<figures/fig_C_stabilite.pdf, id=283, 462.53569pt x 267.63362pt>
+<figures/fig_C_stabilite.pdf, id=288, 462.53569pt x 267.63362pt>
 File: figures/fig_C_stabilite.pdf Graphic file (type pdf)
 <use figures/fig_C_stabilite.pdf>
 Package luatex.def Info: figures/fig_C_stabilite.pdf  used on input line 214.
@@ -958,7 +958,7 @@ LaTeX Font Warning: Font shape `T1/lmr/m/scit' undefined
 LaTeX Font Warning: Font shape `T1/lmr/m/scit' undefined
 (Font)              using `T1/lmr/m/scsl' instead on input line 263.
 
-<figures/fig_D_sensibilite.pdf, id=416, 1076.71121pt x 281.7302pt>
+<figures/fig_D_sensibilite.pdf, id=421, 1076.71121pt x 281.7302pt>
 File: figures/fig_D_sensibilite.pdf Graphic file (type pdf)
 <use figures/fig_D_sensibilite.pdf>
 Package luatex.def Info: figures/fig_D_sensibilite.pdf  used on input line 269.
@@ -986,26 +986,19 @@ Missing character: There is no œ (U+0153) in font ec-lmr10!
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
-
-
-Package rerunfilecheck Warning: File `latex_test.out' has changed.
-(rerunfilecheck)                Rerun to get outlines right
-(rerunfilecheck)                or use package `bookmark'.
-
-Package rerunfilecheck Info: Checksums for `latex_test.out':
-(rerunfilecheck)             Before: D35F4CC71207FCA7BC595406578E5B83;3728
-(rerunfilecheck)             After:  0047C9D2F2E0A9376373DF834C3A960A;3891.
+Package rerunfilecheck Info: File `latex_test.out' has not changed.
+(rerunfilecheck)             Checksum: 0047C9D2F2E0A9376373DF834C3A960A;3891.
 )
 
 Here is how much of LuaTeX's memory you used:
- 18524 strings out of 476076
- 244632,953878 words of node,token memory allocated
+ 18525 strings out of 476076
+ 244642,953878 words of node,token memory allocated
  2876 words of node memory still in use:
    8 hlist, 2 vlist, 2 rule, 1 local_par, 129 glue, 4 kern, 2 penalty, 2 margin_
 kern, 6 glyph, 455 attribute, 124 glue_spec, 92 attribute_list, 1 write nodes
-   avail lists: 1:4,2:4960,3:290,4:145,5:5362,6:57,7:12369,8:52,9:8872,10:37,11:
-797
- 40543 multiletter control sequences out of 65536+600000
+   avail lists: 1:4,2:4960,3:292,4:147,5:5362,6:58,7:12469,8:51,9:8872,10:37,11:
+804
+ 40544 multiletter control sequences out of 65536+600000
  68 fonts using 4504639 bytes
  72i,11n,75p,1006b,726s stack positions out of 10000i,1000n,20000p,200000b,200000s
 {/home/cytech/latex/texlive/2025/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}{/home/
@@ -1036,10 +1029,10 @@ x/texlive/2025/texmf-dist/fonts/type1/public/lm/lmtk10.pfb></home/cytech/latex/t
 exlive/2025/texmf-dist/fonts/type1/public/lm/lmtt10.pfb></home/cytech/latex/texl
 ive/2025/texmf-dist/fonts/type1/public/lm/lmtt8.pfb></home/cytech/latex/texlive/
 2025/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on latex_test.pdf (7 pages, 533720 bytes).
+Output written on latex_test.pdf (7 pages, 535131 bytes).
 
-PDF statistics: 607 PDF objects out of 1000 (max. 8388607)
- 328 compressed objects within 4 object streams
+PDF statistics: 611 PDF objects out of 1000 (max. 8388607)
+ 331 compressed objects within 4 object streams
  63 named destinations out of 1000 (max. 131072)
- 169 words of extra memory for PDF output out of 10000 (max. 100000000)
+ 177 words of extra memory for PDF output out of 10000 (max. 100000000)
 
